@@ -81,6 +81,31 @@ def issue_book():
     print("Book issued")
 
 
+def return_book():
+    book_id = int(input("Book ID: "))
+
+    cursor.execute(
+        "SELECT issue_id FROM issued_books "
+        "WHERE book_id = %s AND return_date IS NULL",
+        (book_id,)
+    )
+    issue = cursor.fetchone()
+    if issue is None:
+        print("This book is not issued")
+        return
+
+    cursor.execute(
+        "UPDATE issued_books SET return_date = CURDATE() "
+        "WHERE issue_id = %s",
+        (issue[0],)
+    )
+    cursor.execute(
+        "UPDATE books SET available = 1 WHERE book_id = %s", (book_id,)
+    )
+    conn.commit()
+    print("Book returned")
+
+
 def view_issued():
     cursor.execute(
         "SELECT issued_books.issue_id, books.title, members.name, "
@@ -100,7 +125,8 @@ while True:
     print("4. View members")
     print("5. Issue book")
     print("6. View issued books")
-    print("7. Exit")
+    print("7. Return book")
+    print("8. Exit")
     choice = input("Enter choice: ")
 
     if choice == "1":
@@ -116,6 +142,8 @@ while True:
     elif choice == "6":
         view_issued()
     elif choice == "7":
+        return_book()
+    elif choice == "8":
         break
     else:
         print("Invalid choice")
