@@ -30,10 +30,29 @@ def view_books():
         print(row)
 
 
+def add_member():
+    name = input("Member name: ")
+    phone = input("Phone: ")
+    cursor.execute(
+        "INSERT INTO members (name, phone) VALUES (%s, %s)",
+        (name, phone)
+    )
+    conn.commit()
+    print("Member added")
+
+
+def view_members():
+    cursor.execute("SELECT * FROM members")
+    for row in cursor.fetchall():
+        print(row)
+
+
 while True:
     print("\n1. Add book")
     print("2. View books")
-    print("3. Exit")
+    print("3. Add member")
+    print("4. View members")
+    print("5. Exit")
     choice = input("Enter choice: ")
 
     if choice == "1":
@@ -41,6 +60,10 @@ while True:
     elif choice == "2":
         view_books()
     elif choice == "3":
+        add_member()
+    elif choice == "4":
+        view_members()
+    elif choice == "5":
         break
     else:
         print("Invalid choice")
